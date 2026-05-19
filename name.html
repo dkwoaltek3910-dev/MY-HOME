@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>디지털 명함 생성기</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,"Noto Sans KR",sans-serif;
+  background:#f3f5f8;
+  color:#222;
+}
+.container{
+  display:grid;
+  grid-template-columns:380px 1fr;
+  gap:30px;
+  padding:30px;
+}
+.panel{
+  background:#fff;
+  padding:24px;
+  border-radius:18px;
+  box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+h1{margin-top:0;font-size:24px}
+label{
+  display:block;
+  margin-top:14px;
+  font-weight:700;
+  font-size:14px;
+}
+input,select,button{
+  width:100%;
+  padding:11px;
+  margin-top:6px;
+  border-radius:10px;
+  border:1px solid #ddd;
+  font-size:14px;
+}
+button{
+  border:0;
+  background:#222;
+  color:white;
+  cursor:pointer;
+  font-weight:700;
+}
+button:hover{opacity:.88}
+.row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.preview-wrap{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:18px;
+}
+.card{
+  width:520px;
+  height:300px;
+  border-radius:22px;
+  padding:34px;
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 18px 45px rgba(0,0,0,.18);
+  background:#fff;
+  color:#222;
+}
+.logo{
+  max-width:80px;
+  max-height:80px;
+  object-fit:contain;
+  margin-bottom:14px;
+}
+.name{font-size:34px;font-weight:900}
+.role{font-size:17px;margin-top:8px;opacity:.8}
+.company{font-size:20px;font-weight:700;margin-top:18px}
+.info{
+  position:absolute;
+  left:34px;
+  bottom:30px;
+  line-height:1.7;
+  font-size:14px;
+}
+.qr{
+  width:130px;
+  height:130px;
+  background:#fff;
+  padding:8px;
+  border-radius:12px;
+  display:grid;
+  grid-template-columns:repeat(21,1fr);
+  grid-template-rows:repeat(21,1fr);
+  gap:1px;
+}
+.dot{background:#111}
+.back-content{
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:30px;
+}
+.back-text{line-height:1.8;font-size:15px}
+.classic{border:2px solid #111}
+.modern{
+  background:linear-gradient(135deg,#101828,#344054);
+  color:white;
+}
+.colorful{
+  background:linear-gradient(135deg,#ff8a00,#e52e71,#7f00ff);
+  color:white;
+}
+.actions{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+  width:520px;
+}
+.small{
+  background:#4f46e5;
+}
+.danger{
+  background:#dc2626;
+}
+@media(max-width:900px){
+  .container{grid-template-columns:1fr}
+  .card,.actions{width:100%}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="panel">
+    <h1>디지털 명함 생성기</h1>
+
+    <label>이름</label>
+    <input id="name" value="박상우">
+
+    <label>직책</label>
+    <input id="role" value="AI 서비스 기획자">
+
+    <label>회사</label>
+    <input id="company" value="JARVIS Lab">
+
+    <label>연락처</label>
+    <input id="phone" value="010-0000-0000">
+
+    <label>이메일</label>
+    <input id="email" value="example@email.com">
+
+    <label>주소</label>
+    <input id="address" value="서울특별시">
+
+    <label>SNS / URL</label>
+    <input id="sns" value="https://example.com">
+
+    <label>템플릿</label>
+    <select id="template">
+      <option value="classic">클래식</option>
+      <option value="modern">모던</option>
+      <option value="colorful">컬러풀</option>
+    </select>
+
+    <div class="row">
+      <div>
+        <label>배경색</label>
+        <input type="color" id="bgColor" value="#ffffff">
+      </div>
+      <div>
+        <label>글자색</label>
+        <input type="color" id="textColor" value="#222222">
+      </div>
+    </div>
+
+    <label>로고 이미지 업로드</label>
+    <input type="file" id="logoInput" accept="image/*">
+    <button class="danger" onclick="removeLogo()">로고 삭제</button>
+
+    <button class="small" onclick="makeQR()">QR 코드 생성</button>
+  </div>
+
+  <div class="panel preview-wrap">
+    <div id="card" class="card classic"></div>
+
+    <div class="actions">
+      <button onclick="toggleSide()">앞면/뒷면</button>
+      <button onclick="downloadPNG()">PNG 저장</button>
+      <button onclick="savePDF()">PDF 저장</button>
+      <button onclick="resetForm()">초기화</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ids = ["name","role","company","phone","email","address","sns","template","bgColor","textColor"];
+let side = "front";
+let logoData = "";
+let qrData = "";
+
+ids.forEach(id => document.getElementById(id).addEventListener("input", updateCard));
+
+document.getElementById("logoInput").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    logoData = reader.result;
+    updateCard();
+  };
+  reader.readAsDataURL(file);
+});
+
+function v(id){ return document.getElementById(id).value; }
+
+function updateCard(){
+  const card = document.getElementById("card");
+  const template = v("template");
+
+  card.className = "card " + template;
+
+  if(template === "classic"){
+    card.style.background = v("bgColor");
+    card.style.color = v("textColor");
+  }else{
+    card.style.background = "";
+    card.style.color = "";
+  }
+
+  if(side === "front"){
+    card.innerHTML = `
+      ${logoData ? `<img class="logo" src="${logoData}">` : ""}
+      <div class="name">${v("name")}</div>
+      <div class="role">${v("role")}</div>
+      <div class="company">${v("company")}</div>
+      <div class="info">
+        ☎ ${v("phone")}<br>
+        ✉ ${v("email")}<br>
+        📍 ${v("address")}<br>
+        🔗 ${v("sns")}
+      </div>
+    `;
+  }else{
+    if(!qrData) makeQR(false);
+    card.innerHTML = `
+      <div class="back-content">
+        <div class="back-text">
+          <strong>${v("company")}</strong><br><br>
+          ${v("name")} / ${v("role")}<br>
+          ${v("phone")}<br>
+          ${v("email")}<br>
+          ${v("sns")}
+        </div>
+        <div class="qr">${qrData}</div>
+      </div>
+    `;
+  }
+}
+
+function toggleSide(){
+  side = side === "front" ? "back" : "front";
+  updateCard();
+}
+
+function makeQR(refresh = true){
+  const text = `${v("name")}|${v("phone")}|${v("email")}|${v("sns")}`;
+  let hash = 0;
+  for(let i=0;i<text.length;i++){
+    hash = ((hash << 5) - hash) + text.charCodeAt(i);
+    hash |= 0;
+  }
+
+  let html = "";
+  for(let y=0;y<21;y++){
+    for(let x=0;x<21;x++){
+      const finder =
+        (x<7 && y<7) ||
+        (x>13 && y<7) ||
+        (x<7 && y>13);
+
+      const innerFinder =
+        ((x>1&&x<5&&y>1&&y<5) ||
+        (x>15&&x<19&&y>1&&y<5) ||
+        (x>1&&x<5&&y>15&&y<19));
+
+      const value = finder
+        ? (x===0||y===0||x===6||y===6||innerFinder)
+        : ((x*y + hash + x + y) % 3 === 0);
+
+      html += `<div class="${value ? "dot" : ""}"></div>`;
+    }
+  }
+  qrData = html;
+  if(refresh) updateCard();
+}
+
+function removeLogo(){
+  logoData = "";
+  document.getElementById("logoInput").value = "";
+  updateCard();
+}
+
+function downloadPNG(){
+  const card = document.getElementById("card");
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = 1040;
+  canvas.height = 600;
+
+  const data = `
+  <svg xmlns="http://www.w3.org/2000/svg" width="520" height="300">
+    <foreignObject width="100%" height="100%">
+      <div xmlns="http://www.w3.org/1999/xhtml">
+        ${document.querySelector("style").outerHTML}
+        ${card.outerHTML}
+      </div>
+    </foreignObject>
+  </svg>`;
+
+  const img = new Image();
+  const svg = new Blob([data], {type:"image/svg+xml;charset=utf-8"});
+  const url = URL.createObjectURL(svg);
+
+  img.onload = () => {
+    ctx.drawImage(img,0,0,1040,600);
+    URL.revokeObjectURL(url);
+    const a = document.createElement("a");
+    a.download = "digital-business-card.png";
+    a.href = canvas.toDataURL("image/png");
+    a.click();
+  };
+  img.src = url;
+}
+
+function savePDF(){
+  const printWindow = window.open("", "_blank");
+  printWindow.document.write(`
+    <html>
+    <head>
+      <title>명함 PDF 저장</title>
+      <style>
+        body{font-family:Arial;padding:40px}
+        .card-box{margin-bottom:30px}
+        ${document.querySelector("style").innerHTML}
+      </style>
+    </head>
+    <body>
+      <h2>디지털 명함 정보</h2>
+      <p>브라우저 인쇄창에서 “PDF로 저장”을 선택하세요.</p>
+      <div class="card-box">${document.getElementById("card").outerHTML}</div>
+      <hr>
+      <p><b>이름:</b> ${v("name")}</p>
+      <p><b>직책:</b> ${v("role")}</p>
+      <p><b>회사:</b> ${v("company")}</p>
+      <p><b>연락처:</b> ${v("phone")}</p>
+      <p><b>이메일:</b> ${v("email")}</p>
+      <p><b>주소:</b> ${v("address")}</p>
+      <p><b>SNS:</b> ${v("sns")}</p>
+      <script>
+        window.onload = () => window.print();
+      <\/script>
+    </body>
+    </html>
+  `);
+  printWindow.document.close();
+}
+
+function resetForm(){
+  document.getElementById("name").value = "";
+  document.getElementById("role").value = "";
+  document.getElementById("company").value = "";
+  document.getElementById("phone").value = "";
+  document.getElementById("email").value = "";
+  document.getElementById("address").value = "";
+  document.getElementById("sns").value = "";
+  logoData = "";
+  qrData = "";
+  side = "front";
+  updateCard();
+}
+
+makeQR(false);
+updateCard();
+</script>
+
+</body>
+</html>

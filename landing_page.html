@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>박상우 | AI Service Planner Resume</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800;900&display=swap');
+
+    :root {
+      --bg: #f4f6f9;
+      --paper: #ffffff;
+      --ink: #14171f;
+      --muted: #727987;
+      --line: #d9dee8;
+      --blue: #1f5eff;
+      --blue-dark: #153cb3;
+      --soft-blue: #edf3ff;
+      --dark: #0d111a;
+      --shadow: 0 24px 60px rgba(16, 24, 40, 0.12);
+      --radius: 28px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 20% 8%, rgba(31, 94, 255, 0.14), transparent 28%),
+        radial-gradient(circle at 82% 18%, rgba(25, 40, 85, 0.12), transparent 30%),
+        linear-gradient(135deg, #f7f9fc 0%, #edf1f7 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.04;
+      z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 300 300' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    .layout {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr) 300px;
+      gap: 28px;
+      width: min(1480px, calc(100% - 56px));
+      margin: 0 auto;
+      padding: 32px 0;
+    }
+
+    .side-nav,
+    .contact-panel {
+      position: sticky;
+      top: 32px;
+      height: calc(100vh - 64px);
+      border: 1px solid rgba(217, 222, 232, 0.9);
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(20px);
+      border-radius: var(--radius);
+      box-shadow: 0 18px 50px rgba(13, 17, 26, 0.08);
+      overflow: hidden;
+    }
+
+    .side-nav {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 44px;
+    }
+
+    .mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 16px;
+      background: var(--dark);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      letter-spacing: -0.08em;
+      box-shadow: 0 14px 30px rgba(13, 17, 26, 0.22);
+    }
+
+    .brand-copy strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.2;
+      letter-spacing: -0.04em;
+    }
+
+    .brand-copy span {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .menu {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .menu a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border: 1px solid transparent;
+      border-radius: 18px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #333946;
+      transition: 0.28s ease;
+    }
+
+    .menu a span {
+      font-size: 11px;
+      color: #9aa2b1;
+      font-weight: 700;
+    }
+
+    .menu a:hover,
+    .menu a.active {
+      background: var(--dark);
+      color: #fff;
+      transform: translateX(6px);
+      box-shadow: 0 14px 28px rgba(13, 17, 26, 0.16);
+    }
+
+    .menu a:hover span,
+    .menu a.active span {
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .side-note {
+      border-top: 1px solid var(--line);
+      padding-top: 24px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .side-note b {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--ink);
+      font-size: 13px;
+    }
+
+    .contact-panel {
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .profile-card-top {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .photo-wrap {
+      position: relative;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #dfe5ee;
+      aspect-ratio: 1 / 1.15;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.8);
+    }
+
+    .photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(100%);
+      transition: 0.35s ease;
+    }
+
+    .photo-wrap:hover img {
+      filter: grayscale(20%);
+      transform: scale(1.04);
+    }
+
+    .photo-label {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(10px);
+      color: var(--dark);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .contact-name h1 {
+      font-size: 34px;
+      letter-spacing: -0.08em;
+      line-height: 1.05;
+    }
+
+    .contact-name p {
+      margin-top: 10px;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .contact-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .contact-item {
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .contact-item small {
+      display: block;
+      margin-bottom: 5px;
+      color: #9aa2b1;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .contact-item strong {
+      font-size: 14px;
+      letter-spacing: -0.03em;
+      word-break: break-all;
+    }
+
+    .contact-bottom {
+      padding: 22px;
+      border-radius: 22px;
+      background: var(--dark);
+      color: #fff;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .contact-bottom::after {
+      content: '';
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      right: -45px;
+      top: -45px;
+      background: rgba(31, 94, 255, 0.55);
+      border-radius: 50%;
+      filter: blur(4px);
+    }
+
+    .contact-bottom b {
+      position: relative;
+      z-index: 1;
+      display: block;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .contact-bottom p {
+      position: relative;
+      z-index: 1;
+      color: rgba(255,255,255,0.68);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .hero {
+      min-height: calc(100vh - 64px);
+      display: grid;
+      align-items: center;
+      border-radius: 36px;
+      background:
+        linear-gradient(120deg, rgba(13, 17, 26, 0.92), rgba(13, 17, 26, 0.76)),
+        url('me.png') center/cover no-repeat;
+      color: #fff;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 28px;
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: 'AI SERVICE PLANNER';
+      position: absolute;
+      right: -40px;
+      top: 50%;
+      transform: translateY(-50%) rotate(90deg);
+      font-size: clamp(32px, 4vw, 68px);
+      font-weight: 900;
+      letter-spacing: -0.06em;
+      color: rgba(255, 255, 255, 0.08);
+      white-space: nowrap;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 1;
+      padding: clamp(42px, 7vw, 90px);
+      max-width: 760px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      backdrop-filter: blur(10px);
+    }
+
+    .eyebrow::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #67a2ff;
+      box-shadow: 0 0 18px #67a2ff;
+    }
+
+    .hero h2 {
+      margin-top: 34px;
+      font-size: clamp(52px, 8vw, 104px);
+      line-height: 0.92;
+      letter-spacing: -0.09em;
+      font-weight: 900;
+    }
+
+    .hero h2 span {
+      color: #7dacff;
+    }
+
+    .hero p {
+      margin-top: 30px;
+      max-width: 610px;
+      color: rgba(255,255,255,0.72);
+      font-size: 18px;
+      line-height: 1.8;
+      letter-spacing: -0.035em;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 40px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 50px;
+      padding: 0 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      transition: 0.25s ease;
+    }
+
+    .btn-primary {
+      background: #fff;
+      color: var(--dark);
+    }
+
+    .btn-secondary {
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+    }
+
+    .btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 35px rgba(0,0,0,0.22);
+    }
+
+    .section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      scroll-margin-top: 24px;
+    }
+
+    .section-title {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 20px;
+      padding: 38px 42px;
+      border-radius: 30px;
+      background: rgba(255,255,255,0.74);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(217, 222, 232, 0.9);
+      box-shadow: 0 18px 45px rgba(13, 17, 26, 0.06);
+    }
+
+    .section-title small {
+      display: block;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .section-title h3 {
+      font-size: clamp(34px, 5vw, 62px);
+      line-height: 0.95;
+      letter-spacing: -0.08em;
+      font-weight: 900;
+    }
+
+    .section-title p {
+      max-width: 300px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      letter-spacing: -0.035em;
+    }
+
+    .slide-grid {
+      display: grid;
+      gap: 24px;
+    }
+
+    .slide-card {
+      position: relative;
+      min-height: 360px;
+      padding: clamp(28px, 4vw, 54px);
+      border-radius: 32px;
+      background: var(--paper);
+      border: 1px solid rgba(217, 222, 232, 0.92);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      opacity: 0;
+      transform: translateY(48px) scale(0.98);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .slide-card.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .slide-card::after {
+      content: attr(data-index);
+      position: absolute;
+      right: 34px;
+      top: 28px;
+      color: #e4e8f0;
+      font-size: 44px;
+      font-weight: 900;
+      letter-spacing: -0.08em;
+    }
+
+    .slide-card.dark {
+      background: var(--dark);
+      color: #fff;
+    }
+
+    .slide-card.dark::after {
+      color: rgba(255,255,255,0.08);
+    }
+
+    .card-kicker {
+      display: inline-flex;
+      margin-bottom: 26px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--soft-blue);
+      color: var(--blue);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .dark .card-kicker {
+      background: rgba(255,255,255,0.08);
+      color: #8db4ff;
+    }
+
+    .slide-card h4 {
+      max-width: 680px;
+      font-size: clamp(30px, 4.5vw, 54px);
+      line-height: 1.02;
+      letter-spacing: -0.08em;
+      font-weight: 900;
+      margin-bottom: 24px;
+    }
+
+    .slide-card h4 em {
+      font-style: normal;
+      color: var(--blue);
+    }
+
+    .dark h4 em {
+      color: #8db4ff;
+    }
+
+    .lead {
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 17px;
+      line-height: 1.85;
+      letter-spacing: -0.035em;
+    }
+
+    .dark .lead {
+      color: rgba(255,255,255,0.68);
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 34px;
+    }
+
+    .info-box {
+      padding: 22px;
+      border-radius: 22px;
+      background: #f7f9fc;
+      border: 1px solid #e7ebf3;
+    }
+
+    .dark .info-box {
+      background: rgba(255,255,255,0.06);
+      border-color: rgba(255,255,255,0.1);
+    }
+
+    .info-box small {
+      display: block;
+      margin-bottom: 10px;
+      color: #9aa2b1;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .info-box b {
+      display: block;
+      font-size: 18px;
+      line-height: 1.4;
+      letter-spacing: -0.045em;
+    }
+
+    .timeline {
+      margin-top: 34px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 20px;
+      padding: 22px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .timeline-item:first-child {
+      border-top: 0;
+    }
+
+    .timeline-item time {
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .timeline-item b {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 17px;
+      letter-spacing: -0.04em;
+    }
+
+    .timeline-item p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      letter-spacing: -0.03em;
+    }
+
+    .project-card {
+      display: grid;
+      grid-template-columns: 1fr 0.9fr;
+      gap: 34px;
+      align-items: center;
+    }
+
+    .project-visual {
+      min-height: 280px;
+      border-radius: 26px;
+      background:
+        linear-gradient(135deg, rgba(31,94,255,0.9), rgba(13,17,26,0.95)),
+        radial-gradient(circle at 35% 30%, rgba(255,255,255,0.32), transparent 28%);
+      padding: 28px;
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-visual::before,
+    .project-visual::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+
+    .project-visual::before {
+      width: 260px;
+      height: 260px;
+      right: -80px;
+      top: -80px;
+    }
+
+    .project-visual::after {
+      width: 180px;
+      height: 180px;
+      left: -60px;
+      bottom: -60px;
+    }
+
+    .flow {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      gap: 12px;
+      max-width: 340px;
+    }
+
+    .flow div {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.13);
+      backdrop-filter: blur(10px);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 26px;
+    }
+
+    .tag {
+      padding: 8px 11px;
+      border: 1px solid #dfe5ef;
+      border-radius: 999px;
+      color: #606978;
+      font-size: 12px;
+      font-weight: 800;
+      background: #fff;
+    }
+
+    .vision-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 34px;
+    }
+
+    .vision-box {
+      padding: 26px;
+      border-radius: 24px;
+      background: #f8faff;
+      border: 1px solid #e4e9f4;
+    }
+
+    .vision-box strong {
+      display: block;
+      margin-bottom: 12px;
+      color: var(--blue);
+      font-size: 18px;
+      letter-spacing: -0.04em;
+    }
+
+    .vision-box p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.75;
+      letter-spacing: -0.03em;
+    }
+
+    .final-cta {
+      min-height: 62vh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 60px;
+      border-radius: 36px;
+      background: var(--dark);
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .final-cta h3 {
+      font-size: clamp(40px, 6vw, 86px);
+      line-height: 0.95;
+      letter-spacing: -0.09em;
+      font-weight: 900;
+    }
+
+    .final-cta p {
+      margin: 26px auto 0;
+      max-width: 620px;
+      color: rgba(255,255,255,0.64);
+      font-size: 17px;
+      line-height: 1.8;
+      letter-spacing: -0.035em;
+    }
+
+    .mobile-top {
+      display: none;
+    }
+
+    @media (max-width: 1180px) {
+      .layout {
+        grid-template-columns: 220px minmax(0, 1fr);
+      }
+
+      .contact-panel {
+        display: none;
+      }
+    }
+
+    @media (max-width: 860px) {
+      .layout {
+        display: block;
+        width: min(100% - 28px, 720px);
+        padding: 16px 0;
+      }
+
+      .mobile-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        padding: 16px 18px;
+        margin-bottom: 14px;
+        border-radius: 22px;
+        background: rgba(255,255,255,0.84);
+        border: 1px solid var(--line);
+        backdrop-filter: blur(18px);
+      }
+
+      .mobile-top b {
+        font-size: 18px;
+        letter-spacing: -0.06em;
+      }
+
+      .mobile-top span {
+        color: var(--blue);
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 0.08em;
+      }
+
+      .side-nav {
+        position: sticky;
+        top: 10px;
+        z-index: 20;
+        height: auto;
+        padding: 10px;
+        margin-bottom: 14px;
+        border-radius: 22px;
+      }
+
+      .brand-mark,
+      .side-note {
+        display: none;
+      }
+
+      .menu {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 8px;
+      }
+
+      .menu a {
+        white-space: nowrap;
+        padding: 12px 14px;
+        font-size: 12px;
+        border-radius: 14px;
+      }
+
+      .menu a span {
+        display: none;
+      }
+
+      main {
+        gap: 16px;
+      }
+
+      .hero {
+        min-height: 84vh;
+        border-radius: 26px;
+      }
+
+      .hero::before {
+        inset: 18px;
+        border-radius: 20px;
+      }
+
+      .hero-inner {
+        padding: 34px 26px;
+      }
+
+      .hero p {
+        font-size: 15px;
+      }
+
+      .section-title {
+        grid-template-columns: 1fr;
+        padding: 28px;
+        border-radius: 24px;
+      }
+
+      .slide-card {
+        min-height: auto;
+        padding: 30px 24px;
+        border-radius: 24px;
+      }
+
+      .info-grid,
+      .vision-grid,
+      .project-card {
+        grid-template-columns: 1fr;
+      }
+
+      .timeline-item {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .final-cta {
+        border-radius: 26px;
+        padding: 42px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="noise"></div>
+
+  <div class="layout">
+    <div class="mobile-top">
+      <div>
+        <b>박상우</b><br />
+        <span>AI SERVICE PLANNER</span>
+      </div>
+      <span>RESUME LANDING</span>
+    </div>
+
+    <aside class="side-nav">
+      <div>
+        <div class="brand-mark">
+          <div class="mark">PS</div>
+          <div class="brand-copy">
+            <strong>Park Sangwoo</strong>
+            <span>Resume Deck</span>
+          </div>
+        </div>
+
+        <nav class="menu" aria-label="이력서 메뉴">
+          <a href="#profile" class="active">PROFILE <span>01</span></a>
+          <a href="#portfolio">PORTFOLIO <span>02</span></a>
+          <a href="#vision">VISION <span>03</span></a>
+        </nav>
+      </div>
+
+      <div class="side-note">
+        <b>Purpose</b>
+        이 페이지는 단순 이력서가 아니라, AI 서비스 기획자로서의 문제정의·서비스 흐름·기술 이해도를 한 번에 보여주는 랜딩페이지입니다.
+      </div>
+    </aside>
+
+    <main>
+      <section class="hero" id="top">
+        <div class="hero-inner">
+          <div class="eyebrow">AI SERVICE PLANNER RESUME</div>
+          <h2>Designing <span>AI</span><br />for Human Action.</h2>
+          <p>
+            사용자 문제를 구조화하고, LLM·데이터·서비스 흐름을 연결해 실제 행동 변화로 이어지는 AI 서비스를 기획합니다.
+          </p>
+          <div class="hero-actions">
+            <a href="#profile" class="btn btn-primary">프로필 보기</a>
+            <a href="#portfolio" class="btn btn-secondary">포트폴리오 보기</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="profile">
+        <div class="section-title">
+          <div>
+            <small>01 / Profile</small>
+            <h3>사람과 기술을 연결하는<br />AI 서비스 기획자</h3>
+          </div>
+          <p>상담학 기반의 사용자 이해와 AI 교육·프로젝트 경험을 바탕으로 서비스 문제를 구조화합니다.</p>
+        </div>
+
+        <article class="slide-card" data-index="01">
+          <span class="card-kicker">Personal Summary</span>
+          <h4>기술을 먼저 말하기보다, <em>사용자 문제</em>를 먼저 정의합니다.</h4>
+          <p class="lead">
+            상담학 전공을 통해 사람의 감정과 행동을 이해하는 관점을 쌓았고, 이후 AI·머신러닝 교육과 프로젝트를 통해 기술이 서비스 안에서 어떤 방식으로 작동해야 하는지 학습했습니다. 개발 자체보다 사용자의 발화, 상황, 니즈를 구조화하고 이를 기능과 화면, 데이터 흐름으로 연결하는 기획에 강점이 있습니다.
+          </p>
+          <div class="info-grid">
+            <div class="info-box">
+              <small>Core</small>
+              <b>사용자 중심 문제 정의</b>
+            </div>
+            <div class="info-box">
+              <small>Planning</small>
+              <b>서비스 흐름 및 기능 설계</b>
+            </div>
+            <div class="info-box">
+              <small>AI</small>
+              <b>LLM·RAG·Agent 이해</b>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide-card" data-index="02">
+          <span class="card-kicker">Experience</span>
+          <h4>다양한 현장 경험을 통해 <em>조율·소통·문제 대응</em> 역량을 쌓았습니다.</h4>
+          <div class="timeline">
+            <div class="timeline-item">
+              <time>University TA</time>
+              <div>
+                <b>학과 행정 및 학생 응대</b>
+                <p>교수진, 학생, 행정 조직 사이에서 일정·문서·민원 업무를 조율하며 실무 커뮤니케이션 역량을 쌓았습니다.</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <time>Security Work</time>
+              <div>
+                <b>현장 관찰 및 빠른 보고</b>
+                <p>위험 상황을 빠르게 파악하고 보고하는 경험을 통해 책임감과 상황 판단 능력을 강화했습니다.</p>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <time>AI Training</time>
+              <div>
+                <b>머신러닝·딥러닝 실무 교육</b>
+                <p>AI 모델, 데이터 처리, LLM 활용, 웹 기반 프로토타입 구현을 학습하며 기획과 기술 사이의 언어를 익혔습니다.</p>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide-card dark" data-index="03">
+          <span class="card-kicker">Skill Set</span>
+          <h4>기획자의 관점에서 기술을 이해하고, <em>서비스 구조</em>로 전환합니다.</h4>
+          <p class="lead">
+            HTML/CSS/JavaScript 기반 UI 구현, Streamlit·FastAPI를 활용한 프로토타입, LLM Function Calling, STT, RAG, API 연동 흐름을 이해하고 있습니다. 핵심은 기술을 나열하는 것이 아니라, 사용자가 어떤 입력을 하고 서비스가 어떤 판단을 거쳐 어떤 결과를 제공하는지 설계하는 것입니다.
+          </p>
+          <div class="info-grid">
+            <div class="info-box">
+              <small>Prototype</small>
+              <b>HTML · JS · Streamlit</b>
+            </div>
+            <div class="info-box">
+              <small>Backend Flow</small>
+              <b>FastAPI · REST API · DB</b>
+            </div>
+            <div class="info-box">
+              <small>AI Service</small>
+              <b>LLM · RAG · Function Calling</b>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="portfolio">
+        <div class="section-title">
+          <div>
+            <small>02 / Portfolio</small>
+            <h3>문제 정의에서 서비스 흐름까지<br />AI 프로젝트 포트폴리오</h3>
+          </div>
+          <p>각 프로젝트는 기술 구현보다 사용자 문제, AI 활용 이유, 서비스 플로우를 중심으로 구성했습니다.</p>
+        </div>
+
+        <article class="slide-card" data-index="04">
+          <div class="project-card">
+            <div>
+              <span class="card-kicker">Project 01</span>
+              <h4>JARVIS Calendar<br /><em>LLM 일정 관리 에이전트</em></h4>
+              <p class="lead">
+                사용자의 자연어 발화를 날짜, 시간, 장소, 사람, 카테고리로 구조화하고 캘린더에 등록하는 AI 일정 관리 서비스입니다. STT, LLM, Function Calling, REST API를 연결해 대화형 일정 등록 경험을 설계했습니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag">LLM Agent</span>
+                <span class="tag">STT</span>
+                <span class="tag">Calendar API</span>
+                <span class="tag">UX Flow</span>
+              </div>
+            </div>
+            <div class="project-visual">
+              <div class="flow">
+                <div>사용자 발화 입력</div>
+                <div>일정 정보 추출</div>
+                <div>카테고리 자동 분류</div>
+                <div>Function Calling</div>
+                <div>캘린더 등록 완료</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide-card" data-index="05">
+          <div class="project-card">
+            <div>
+              <span class="card-kicker">Project 02</span>
+              <h4>불안을 행동으로 바꾸는<br /><em>AI 케어 서비스</em></h4>
+              <p class="lead">
+                사용자의 불안 감정을 단순 위로로 끝내지 않고, 감정 정리 → 상황 파악 → 실행 가능한 작은 행동 추천으로 이어지게 설계한 LLM 기반 서비스 프로토타입입니다. AI가 사용자의 다음 행동을 돕는 방식에 집중했습니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag">AI Care</span>
+                <span class="tag">Emotion UX</span>
+                <span class="tag">Action Guide</span>
+                <span class="tag">Streamlit</span>
+              </div>
+            </div>
+            <div class="project-visual">
+              <div class="flow">
+                <div>감정 입력</div>
+                <div>상황 요약</div>
+                <div>불안 요인 분리</div>
+                <div>작은 행동 추천</div>
+                <div>실행 기록</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide-card" data-index="06">
+          <div class="project-card">
+            <div>
+              <span class="card-kicker">Project 03</span>
+              <h4>스웨터 도안 생성<br /><em>Computer Vision Project</em></h4>
+              <p class="lead">
+                의류 이미지를 분석해 3D 모델과 뜨개 도안으로 연결하는 프로젝트입니다. 초기 아이 안전 CV 프로젝트에서 기술·시간 제약을 고려해 피벗했고, 최종적으로 이미지 입력 → 분석 → 3D Preview → PDF Pattern 흐름을 설계했습니다.
+              </p>
+              <div class="tag-row">
+                <span class="tag">Computer Vision</span>
+                <span class="tag">3D Preview</span>
+                <span class="tag">PDF Pattern</span>
+                <span class="tag">Pivot Strategy</span>
+              </div>
+            </div>
+            <div class="project-visual">
+              <div class="flow">
+                <div>Image Input</div>
+                <div>Object Detection</div>
+                <div>Segmentation</div>
+                <div>3D Reconstruction</div>
+                <div>Pattern Output</div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="section" id="vision">
+        <div class="section-title">
+          <div>
+            <small>03 / Vision</small>
+            <h3>AI는 답변이 아니라<br />행동을 설계해야 합니다</h3>
+          </div>
+          <p>AI 서비스 기획자로서의 방향성은 기술 중심이 아니라 사용자 변화 중심입니다.</p>
+        </div>
+
+        <article class="slide-card dark" data-index="07">
+          <span class="card-kicker">Planning Philosophy</span>
+          <h4>좋은 AI 서비스는 <em>정확한 모델</em>보다 먼저, 명확한 사용자 흐름을 가져야 합니다.</h4>
+          <p class="lead">
+            사용자가 어떤 맥락에서 서비스를 찾는지, 어떤 정보를 입력하는지, 서비스가 어떤 판단을 하고 어떤 결과를 제공해야 하는지를 먼저 설계해야 합니다. 저는 AI 기능을 화면에 붙이는 것이 아니라, 사용자의 문제 해결 과정 안에 자연스럽게 배치하는 기획자가 되고자 합니다.
+          </p>
+          <div class="vision-grid">
+            <div class="vision-box">
+              <strong>Problem First</strong>
+              <p>기술 적용 전에 사용자의 불편과 행동 맥락을 먼저 정의합니다.</p>
+            </div>
+            <div class="vision-box">
+              <strong>Flow Driven</strong>
+              <p>입력, 판단, 추천, 실행, 기록까지 이어지는 서비스 흐름을 설계합니다.</p>
+            </div>
+            <div class="vision-box">
+              <strong>AI as Assistant</strong>
+              <p>AI를 대체자가 아니라 사용자의 선택과 실행을 돕는 조력자로 설계합니다.</p>
+            </div>
+            <div class="vision-box">
+              <strong>Business Fit</strong>
+              <p>프로토타입이 실제 서비스와 운영 구조로 연결될 수 있는지 검토합니다.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="slide-card" data-index="08">
+          <span class="card-kicker">Target Role</span>
+          <h4>제가 지원하고 싶은 포지션은<br /><em>AI 서비스 기획 / AI Product Planning</em>입니다.</h4>
+          <p class="lead">
+            AI 모델을 직접 깊게 연구하는 개발자보다, AI가 사용자 경험 안에서 어떤 문제를 해결하고 어떤 기능으로 제공되어야 하는지 설계하는 역할에 집중하고 있습니다. 요구사항 정의, 화면 흐름, 사용자 시나리오, 데이터 흐름, API 연동 구조, 프로토타입 검증까지 연결하는 실무형 기획자가 목표입니다.
+          </p>
+          <div class="info-grid">
+            <div class="info-box">
+              <small>Role 01</small>
+              <b>AI 서비스 기획자</b>
+            </div>
+            <div class="info-box">
+              <small>Role 02</small>
+              <b>AI Product Manager</b>
+            </div>
+            <div class="info-box">
+              <small>Role 03</small>
+              <b>UX 기반 서비스 전략</b>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="final-cta">
+        <div>
+          <h3>Let AI become<br />a usable service.</h3>
+          <p>
+            저는 사람의 문제를 이해하고, 기술을 서비스 흐름으로 번역하며, 사용자가 실제로 행동할 수 있는 AI 경험을 설계하겠습니다.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <aside class="contact-panel">
+      <div class="profile-card-top">
+        <div class="photo-wrap">
+          <img src="me.jpeg" alt="프로필 사진" />
+          <div class="photo-label">PROFILE PHOTO</div>
+        </div>
+
+        <div class="contact-name">
+          <h1>박상우</h1>
+          <p>AI Service Planner</p>
+        </div>
+
+        <div class="contact-list">
+          <div class="contact-item">
+            <small>Email</small>
+            <strong>tkddn3910@naver.com</strong>
+          </div>
+          <div class="contact-item">
+            <small>Phone</small>
+            <strong>010-2353-9940</strong>
+          </div>
+          <div class="contact-item">
+            <small>Portfolio</small>
+            <strong>https://www.notion.so/f96f500a58774ff0afe0c2fc251bf2bb / https://github.com/dkwoaltek3910-dev/SPC2026 / Blog</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-bottom">
+        <b>Resume Objective</b>
+        <p>AI 기술을 사용자 경험과 비즈니스 흐름으로 연결하는 서비스 기획자로 성장하고자 합니다.</p>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const cards = document.querySelectorAll('.slide-card');
+    const menuLinks = document.querySelectorAll('.menu a');
+    const sections = document.querySelectorAll('#profile, #portfolio, #vision');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, {
+      threshold: 0.16
+    });
+
+    cards.forEach((card) => observer.observe(card));
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          menuLinks.forEach((link) => link.classList.remove('active'));
+          const active = document.querySelector(`.menu a[href="#${entry.target.id}"]`);
+          if (active) active.classList.add('active');
+        }
+      });
+    }, {
+      threshold: 0.35
+    });
+
+    sections.forEach((section) => sectionObserver.observe(section));
+
+    document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+      anchor.addEventListener('click', (event) => {
+        const targetId = anchor.getAttribute('href');
+        const target = document.querySelector(targetId);
+        if (!target) return;
+        event.preventDefault();
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  </script>
+</body>
+</html>

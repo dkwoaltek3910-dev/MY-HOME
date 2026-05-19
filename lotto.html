@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>화려한 로또 번호 생성기</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Segoe UI', 'Pretendard', sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(255, 215, 0, 0.25), transparent 30%),
+        radial-gradient(circle at bottom right, rgba(0, 180, 255, 0.22), transparent 35%),
+        linear-gradient(135deg, #080816, #121225 45%, #050509);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      padding: 30px 16px;
+    }
+
+    .container {
+      width: min(980px, 100%);
+      text-align: center;
+      padding: 42px 30px;
+      border-radius: 32px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow:
+        0 0 40px rgba(0, 180, 255, 0.25),
+        inset 0 0 30px rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(18px);
+      position: relative;
+    }
+
+    .container::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 34px;
+      background: linear-gradient(120deg, #ffd700, #00b7ff, #ff4b4b, #3dff92, #ffd700);
+      z-index: -1;
+      filter: blur(18px);
+      opacity: 0.35;
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 56px);
+      margin-bottom: 14px;
+      letter-spacing: -1px;
+      background: linear-gradient(90deg, #fff, #ffd700, #67d8ff, #fff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 24px rgba(255, 215, 0, 0.25);
+    }
+
+    .subtitle {
+      color: #cfd7ff;
+      font-size: 17px;
+      margin-bottom: 34px;
+    }
+
+    .balls {
+      min-height: 150px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 34px;
+      padding: 22px;
+      border-radius: 26px;
+      background: rgba(0, 0, 0, 0.28);
+      box-shadow: inset 0 0 24px rgba(255, 255, 255, 0.06);
+    }
+
+    .ball {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 30px;
+      font-weight: 900;
+      color: #fff;
+      position: relative;
+      opacity: 0;
+      transform: translateY(-80px) scale(0.3) rotate(-180deg);
+      animation: dropBall 0.7s cubic-bezier(.17,.67,.25,1.35) forwards;
+      box-shadow:
+        inset -10px -12px 18px rgba(0, 0, 0, 0.25),
+        inset 8px 8px 14px rgba(255, 255, 255, 0.35),
+        0 14px 26px rgba(0, 0, 0, 0.42);
+    }
+
+    .ball::after {
+      content: '';
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.62);
+      filter: blur(1px);
+    }
+
+    .yellow { background: linear-gradient(135deg, #ffd84a, #f2a900); }
+    .blue { background: linear-gradient(135deg, #4fc3ff, #006fe6); }
+    .red { background: linear-gradient(135deg, #ff6969, #d90429); }
+    .gray { background: linear-gradient(135deg, #d8d8d8, #707070); }
+    .green { background: linear-gradient(135deg, #53ff9b, #009f5d); }
+
+    @keyframes dropBall {
+      0% {
+        opacity: 0;
+        transform: translateY(-80px) scale(0.3) rotate(-180deg);
+      }
+      70% {
+        opacity: 1;
+        transform: translateY(12px) scale(1.08) rotate(14deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1) rotate(0deg);
+      }
+    }
+
+    .button-area {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      color: #fff;
+      font-weight: 900;
+      border-radius: 999px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:hover {
+      transform: translateY(-3px) scale(1.03);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .generate-btn {
+      font-size: 24px;
+      padding: 22px 46px;
+      background: linear-gradient(135deg, #ffcc00, #ff3d77, #7c4dff, #00c6ff);
+      background-size: 260% 260%;
+      animation: shine 3s infinite alternate;
+      box-shadow: 0 0 28px rgba(255, 61, 119, 0.55);
+    }
+
+    .reset-btn,
+    .history-btn {
+      font-size: 17px;
+      padding: 17px 28px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 0 16px rgba(0, 198, 255, 0.18);
+    }
+
+    @keyframes shine {
+      from { background-position: left center; }
+      to { background-position: right center; }
+    }
+
+    .guide {
+      color: #aeb8df;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+
+    .history-panel {
+      position: fixed;
+      top: 0;
+      right: -380px;
+      width: min(360px, 90vw);
+      height: 100vh;
+      background: rgba(10, 12, 28, 0.96);
+      border-left: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(16px);
+      padding: 28px 22px;
+      transition: right 0.35s ease;
+      z-index: 10;
+      overflow-y: auto;
+    }
+
+    .history-panel.open {
+      right: 0;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 22px;
+    }
+
+    .history-header h2 {
+      font-size: 24px;
+      color: #ffd84a;
+    }
+
+    .close-btn {
+      width: 42px;
+      height: 42px;
+      background: #ff3d77;
+      font-size: 22px;
+      box-shadow: 0 0 14px rgba(255, 61, 119, 0.5);
+    }
+
+    .history-item {
+      margin-bottom: 16px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .history-title {
+      color: #cfd7ff;
+      font-size: 14px;
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .mini-balls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-ball {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: inset -4px -5px 8px rgba(0,0,0,0.25);
+    }
+
+    .empty-history {
+      color: #aeb8df;
+      line-height: 1.7;
+      margin-top: 40px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 30px;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(0, 0, 0, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      padding: 14px 22px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.3s ease;
+      z-index: 20;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 34px 18px;
+      }
+
+      .ball {
+        width: 68px;
+        height: 68px;
+        font-size: 24px;
+      }
+
+      .generate-btn {
+        width: 100%;
+        font-size: 21px;
+      }
+
+      .reset-btn,
+      .history-btn {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <h1>LUCKY LOTTO</h1>
+    <p class="subtitle">1부터 45까지, 행운의 번호 6개를 화려하게 뽑아보세요.</p>
+
+    <section class="balls" id="balls">
+      <p class="guide">번호 생성 버튼을 눌러주세요.</p>
+    </section>
+
+    <div class="button-area">
+      <button class="generate-btn" id="generateBtn">번호 생성</button>
+      <button class="reset-btn" id="resetBtn">다시하기</button>
+      <button class="history-btn" id="historyBtn">기록창 열기</button>
+    </div>
+
+    <p class="guide">최근 5회 생성 기록이 자동 저장됩니다.</p>
+  </main>
+
+  <aside class="history-panel" id="historyPanel">
+    <div class="history-header">
+      <h2>생성 기록</h2>
+      <button class="close-btn" id="closeHistoryBtn">×</button>
+    </div>
+    <div id="historyList"></div>
+  </aside>
+
+  <div class="toast" id="toast">최근 5회 기록에 저장되었습니다.</div>
+
+  <script>
+    const ballsBox = document.getElementById('balls');
+    const generateBtn = document.getElementById('generateBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const historyBtn = document.getElementById('historyBtn');
+    const closeHistoryBtn = document.getElementById('closeHistoryBtn');
+    const historyPanel = document.getElementById('historyPanel');
+    const historyList = document.getElementById('historyList');
+    const toast = document.getElementById('toast');
+
+    let history = [];
+    let isGenerating = false;
+
+    function getBallColor(number) {
+      if (number >= 1 && number <= 10) return 'yellow';
+      if (number >= 11 && number <= 20) return 'blue';
+      if (number >= 21 && number <= 30) return 'red';
+      if (number >= 31 && number <= 40) return 'gray';
+      return 'green';
+    }
+
+    function createNumbers() {
+      const numbers = [];
+
+      while (numbers.length < 6) {
+        const randomNumber = Math.floor(Math.random() * 45) + 1;
+
+        if (!numbers.includes(randomNumber)) {
+          numbers.push(randomNumber);
+        }
+      }
+
+      return numbers.sort((a, b) => a - b);
+    }
+
+    function createBall(number, isMini = false, delay = 0) {
+      const ball = document.createElement('div');
+      ball.className = isMini
+        ? `mini-ball ${getBallColor(number)}`
+        : `ball ${getBallColor(number)}`;
+      ball.textContent = number;
+
+      if (!isMini) {
+        ball.style.animationDelay = `${delay}s`;
+      }
+
+      return ball;
+    }
+
+    function saveHistory(numbers) {
+      history.unshift(numbers);
+      history = history.slice(0, 5);
+      renderHistory();
+    }
+
+    function renderHistory() {
+      historyList.innerHTML = '';
+
+      if (history.length === 0) {
+        historyList.innerHTML = '<p class="empty-history">아직 저장된 기록이 없습니다.<br>번호를 생성하면 이곳에 저장됩니다.</p>';
+        return;
+      }
+
+      history.forEach((numbers, index) => {
+        const item = document.createElement('div');
+        item.className = 'history-item';
+
+        const title = document.createElement('div');
+        title.className = 'history-title';
+        title.textContent = `${index + 1}번째 기록`;
+
+        const miniBalls = document.createElement('div');
+        miniBalls.className = 'mini-balls';
+
+        numbers.forEach(number => {
+          miniBalls.appendChild(createBall(number, true));
+        });
+
+        item.appendChild(title);
+        item.appendChild(miniBalls);
+        historyList.appendChild(item);
+      });
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+      }, 1600);
+    }
+
+    function generateLotto() {
+      if (isGenerating) return;
+
+      isGenerating = true;
+      ballsBox.innerHTML = '';
+
+      const numbers = createNumbers();
+
+      numbers.forEach((number, index) => {
+        setTimeout(() => {
+          ballsBox.appendChild(createBall(number, false, 0));
+        }, index * 450);
+      });
+
+      setTimeout(() => {
+        saveHistory(numbers);
+        showToast('최근 5회 기록에 저장되었습니다.');
+        isGenerating = false;
+      }, numbers.length * 450 + 500);
+    }
+
+    function resetLotto() {
+      if (isGenerating) return;
+      ballsBox.innerHTML = '<p class="guide">번호 생성 버튼을 눌러주세요.</p>';
+      showToast('화면을 초기화했습니다.');
+    }
+
+    generateBtn.addEventListener('click', generateLotto);
+    resetBtn.addEventListener('click', resetLotto);
+
+    historyBtn.addEventListener('click', () => {
+      historyPanel.classList.add('open');
+      renderHistory();
+    });
+
+    closeHistoryBtn.addEventListener('click', () => {
+      historyPanel.classList.remove('open');
+    });
+
+    renderHistory();
+  </script>
+</body>
+</html>

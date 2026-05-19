@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오늘의 신비로운 운세</title>
+    <!-- 이미지 저장용 html2canvas 라이브러리 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <!-- 카카오톡 공유용 SDK -->
+    <script src="https://t1.kakaocdn.net/kakao_js_sdk/2.6.0/kakao.min.js"></script>
+    
+    <style>
+        /* 신비로운 밤하늘 배경 설정 */
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            background: radial-gradient(circle at bottom, #1b2735 0%, #090a0f 100%);
+            color: #fff;
+            font-family: 'Pretendard', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* 반짝이는 별 효과 */
+        .stars {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 0;
+            background: transparent url('https://www.transparenttextures.com/patterns/stardust.png') repeat top center;
+            animation: twinkle 4s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .container {
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            color: #d4af37; /* 골드 톤 */
+            text-shadow: 0 0 10px #d4af37, 0 0 20px #8a2be2; /* 보라/골드 네온 효과 */
+            margin-bottom: 30px;
+        }
+
+        /* 입력 및 버튼 영역 UI */
+        .input-area {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.5);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        input[type="date"] {
+            padding: 10px;
+            border: 1px solid #d4af37;
+            border-radius: 5px;
+            background: rgba(0, 0, 0, 0.5);
+            color: #fff;
+            font-size: 16px;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            background: linear-gradient(45deg, #8a2be2, #4b0082);
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px rgba(138, 43, 226, 0.8);
+            margin: 5px;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.8);
+        }
+
+        /* 플립 카드 애니메이션 영역 */
+        .card-container {
+            perspective: 1000px;
+            width: 350px;
+            height: 550px;
+            display: none; /* 초기엔 숨김 */
+        }
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+            background: linear-gradient(135deg, rgba(20,20,40,0.9), rgba(40,20,60,0.9));
+            border: 1px solid #d4af37;
+        }
+
+        .card-front {
+            color: #d4af37;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+            justify-content: flex-start;
+            text-align: center;
+        }
+
+        /* 운세 내용 텍스트 스타일 */
+        .zodiac-title { font-size: 22px; color: #d4af37; margin-bottom: 10px; font-weight: bold;}
+        .main-fortune { font-size: 16px; line-height: 1.5; margin-bottom: 20px; color: #e0e0e0; }
+        .rating-box { width: 100%; text-align: left; margin-bottom: 20px; font-size: 15px; }
+        .stars-rating { color: #ffd700; float: right;}
+        .lucky-items { 
+            background: rgba(0,0,0,0.4); padding: 15px; border-radius: 10px; 
+            width: 100%; font-size: 14px; color: #bcaaa4;
+        }
+        
+        .action-buttons {
+            display: none;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="stars"></div>
+    <div class="container">
+        <h1>✨ 별빛 운세 ✨</h1>
+        
+        <div class="input-area">
+            <p>생년월일을 선택하여 당신의 운명을 확인하세요.</p>
+            <input type="date" id="birthdate"><br>
+            <button onclick="showFortune()">운세 확인하기</button>
+        </div>
+
+        <div class="card-container" id="cardContainer">
+            <div class="card" id="fortuneCard">
+                <div class="card-face card-front">
+                    <p>별들의 속삭임을 듣는 중...</p>
+                    <p style="font-size: 14px; color: #aaa;">(카드가 곧 뒤집힙니다)</p>
+                </div>
+                <div class="card-face card-back" id="captureArea">
+                    <div class="zodiac-title" id="zodiacTitle">띠 운세</div>
+                    <div class="main-fortune" id="mainFortune">운세 내용</div>
+                    
+                    <div class="rating-box">
+                        <div>애정운: <span class="stars-rating" id="loveStar"></span></div>
+                        <div>금전운: <span class="stars-rating" id="moneyStar"></span></div>
+                        <div>건강운: <span class="stars-rating" id="healthStar"></span></div>
+                        <div>직업운: <span class="stars-rating" id="jobStar"></span></div>
+                    </div>
+
+                    <div class="lucky-items">
+                        <p>🎨 행운의 색상: <span id="luckyColor" style="color: #fff;"></span></p>
+                        <p>🔢 행운의 숫자: <span id="luckyNumber" style="color: #fff;"></span></p>
+                        <p>🧭 행운의 방향: <span id="luckyDir" style="color: #fff;"></span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-buttons" id="actionButtons">
+            <button onclick="saveImage()">이미지로 저장 📸</button>
+            <button onclick="shareKakao()">카카오톡 공유 💬</button>
+        </div>
+    </div>
+
+    <script>
+        // 카카오 SDK 초기화 (본인의 카카오 앱 키로 변경 필요)
+        // 주의: 이 키는 테스트용 더미이므로 실제 서비스 시 카카오 디벨로퍼스에서 발급받아야 합니다.
+        Kakao.init('YOUR_KAKAO_JAVASCRIPT_KEY'); 
+
+        // 30가지 이상의 운세 데이터
+        const fortunes = [
+            "오늘은 뜻밖의 행운이 찾아오는 날입니다. 작은 기대가 큰 기쁨으로 돌아옵니다.",
+            "새로운 인연을 만나게 될 수 있습니다. 마음을 열고 주변을 둘러보세요.",
+            "노력한 만큼의 보상을 받는 하루입니다. 포기하지 말고 끝까지 밀어붙이세요.",
+            "잠시 쉬어가는 여유가 필요합니다. 바쁜 일상 속에서 커피 한 잔의 휴식을 가지세요.",
+            "작은 실수를 조심해야 하는 날입니다. 중요한 서류나 약속을 한 번 더 확인하세요.",
+            "재물운이 상승하는 기분 좋은 하루입니다. 뜻밖의 수익이 생길지도 모릅니다.",
+            "가까운 사람과의 대화에서 해답을 찾습니다. 고민이 있다면 털어놓으세요.",
+            "긍정적인 마인드가 좋은 결과를 부릅니다. 웃음으로 하루를 시작해 보세요.",
+            "오래된 고민이 해결될 실마리가 보입니다. 직감을 믿고 행동하세요.",
+            "오늘은 무리한 계획보다는 안정이 최고입니다. 평소의 루틴을 유지하세요.",
+            "뜻밖의 지출이 생길 수 있으니 주의하세요. 충동구매를 자제하는 것이 좋습니다.",
+            "귀인의 도움으로 어려운 일을 해결합니다. 주변 사람에게 항상 감사함을 표현하세요.",
+            "새로운 도전을 시작하기에 완벽한 날입니다. 망설이던 일을 오늘 당장 시작해보세요.",
+            "건강 관리에 특별히 신경 써야 할 때입니다. 가벼운 스트레칭으로 활력을 찾으세요.",
+            "가족과의 시간을 보내며 에너지를 충전하세요. 따뜻한 대화가 위로가 됩니다.",
+            "예상치 못한 기쁜 소식을 듣게 됩니다. 휴대폰을 가까이 두고 소식을 기다려보세요.",
+            "자신감을 가지고 밀어붙이면 성공합니다. 타인의 시선보다는 내 내면의 소리에 집중하세요.",
+            "타인의 의견을 경청하면 좋은 아이디어를 얻습니다. 독단적인 행동은 피하세요.",
+            "지나친 욕심은 피하고 현재에 만족하세요. 평범한 일상 속에 진정한 행복이 있습니다.",
+            "오늘은 당신의 직감이 정확하게 맞아떨어집니다. 머리보다 마음이 이끄는 대로 가보세요.",
+            "기다리던 소식이 드디어 도착하는 날입니다. 기분 좋은 하루를 보낼 수 있습니다.",
+            "오해나 갈등이 풀리고 평화가 찾아옵니다. 먼저 사과의 손길을 내밀어 보세요.",
+            "창의적인 아이디어가 샘솟는 하루입니다. 떠오르는 생각을 바로 메모해 두세요.",
+            "주변 사람들에게 베풀면 배로 돌아옵니다. 작은 친절이 큰 운을 만들어 냅니다.",
+            "과거의 미련을 버리고 앞으로 나아가세요. 새로운 시작이 당신을 기다리고 있습니다.",
+            "중요한 결정은 내일로 미루는 것이 좋습니다. 오늘은 정보를 수집하는 데 집중하세요.",
+            "작은 변화가 큰 기쁨을 가져다줄 것입니다. 출근길 코스를 바꿔보는 것도 좋습니다.",
+            "오늘은 혼자만의 시간을 가지는 것이 이롭습니다. 조용한 명상으로 마음을 비우세요.",
+            "사랑하는 사람과의 관계가 더욱 깊어집니다. 진심을 담은 한 마디를 전해보세요.",
+            "모든 일이 순조롭게 풀리는 완벽한 하루입니다. 하고 싶은 일을 마음껏 즐기세요."
+        ];
+
+        const colors = ['사파이어 블루', '루비 레드', '에메랄드 그린', '신비로운 보라', '황금빛 옐로우', '순백의 화이트', '흑요석 블랙', '따뜻한 오렌지', '산뜻한 핑크', '시크한 네이비'];
+        const directions = ['동쪽', '서쪽', '남쪽', '북쪽', '남동쪽', '남서쪽', '북동쪽', '북서쪽'];
+        const zodiacSigns = ['원숭이', '닭', '개', '돼지', '쥐', '소', '호랑이', '토끼', '용', '뱀', '말', '양'];
+
+        // 별점 생성 함수 (1~5개)
+        function getStars() {
+            const count = Math.floor(Math.random() * 5) + 1;
+            return '★'.repeat(count) + '☆'.repeat(5 - count);
+        }
+
+        // 운세 생성 메인 로직
+        function showFortune() {
+            const dateInput = document.getElementById('birthdate').value;
+            if (!dateInput) {
+                alert("생년월일을 선택해주세요!");
+                return;
+            }
+
+            // 1. 띠 계산 (연도를 12로 나눈 나머지 기준)
+            const year = new Date(dateInput).getFullYear();
+            const zodiacIndex = year % 12; 
+            document.getElementById('zodiacTitle').innerText = `${year}년생 [${zodiacSigns[zodiacIndex]}띠]의 오늘`;
+
+            // 2. 랜덤 요소 추출
+            document.getElementById('mainFortune').innerText = fortunes[Math.floor(Math.random() * fortunes.length)];
+            document.getElementById('luckyColor').innerText = colors[Math.floor(Math.random() * colors.length)];
+            document.getElementById('luckyNumber').innerText = Math.floor(Math.random() * 10);
+            document.getElementById('luckyDir').innerText = directions[Math.floor(Math.random() * directions.length)];
+            
+            // 3. 별점 세팅
+            document.getElementById('loveStar').innerText = getStars();
+            document.getElementById('moneyStar').innerText = getStars();
+            document.getElementById('healthStar').innerText = getStars();
+            document.getElementById('jobStar').innerText = getStars();
+
+            // 4. 플립 애니메이션 및 결과 표시
+            const container = document.getElementById('cardContainer');
+            const card = document.getElementById('fortuneCard');
+            const buttons = document.getElementById('actionButtons');
+            
+            container.style.display = 'block';
+            card.classList.remove('is-flipped'); // 초기화
+            buttons.style.display = 'none';
+
+            // 0.5초 대기 후 카드 뒤집기 애니메이션 적용
+            setTimeout(() => {
+                card.classList.add('is-flipped');
+                setTimeout(() => {
+                    buttons.style.display = 'flex';
+                    buttons.style.gap = '10px';
+                }, 800); // 뒤집힌 후 버튼 등장
+            }, 500);
+        }
+
+        // 이미지 저장 기능 (html2canvas 사용)
+        function saveImage() {
+            const target = document.getElementById('captureArea');
+            html2canvas(target, { backgroundColor: '#1b2735' }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = '오늘의_별빛운세.png';
+                link.href = canvas.toDataURL('image/png');
+                link.click();
+            });
+        }
+
+        // 카카오톡 공유 기능
+        function shareKakao() {
+            const fortuneText = document.getElementById('mainFortune').innerText;
+            if (!Kakao.isInitialized()) {
+                alert("카카오 SDK가 초기화되지 않았습니다. API 키를 확인해주세요.");
+                return;
+            }
+            Kakao.Share.sendDefault({
+                objectType: 'text',
+                text: `✨ 당신의 별빛 운세가 도착했습니다!\n\n"${fortuneText}"\n\n지금 바로 당신의 운세를 확인해보세요!`,
+                link: {
+                    mobileWebUrl: 'https://developers.kakao.com',
+                    webUrl: 'https://developers.kakao.com',
+                },
+            });
+        }
+    </script>
+</body>
+</html>

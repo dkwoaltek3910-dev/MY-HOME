@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>기상청 날씨 대시보드</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Noto Sans KR", Arial, sans-serif;
+      min-height: 100vh;
+      color: #fff;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      transition: 0.5s;
+    }
+
+    body.clear { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+    body.cloud { background: linear-gradient(135deg, #757f9a, #d7dde8); }
+    body.rain { background: linear-gradient(135deg, #1f4037, #99f2c8); }
+    body.snow { background: linear-gradient(135deg, #83a4d4, #b6fbff); }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 30px 20px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    h1 { margin: 0; font-size: 32px; }
+
+    .buttons button {
+      border: none;
+      padding: 10px 16px;
+      margin: 4px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      background: rgba(255,255,255,0.9);
+      color: #222;
+    }
+
+    .main-card {
+      margin-top: 30px;
+      padding: 30px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    .weather-icon {
+      font-size: 80px;
+      margin: 10px 0;
+    }
+
+    .temp {
+      font-size: 64px;
+      font-weight: 800;
+    }
+
+    .status {
+      font-size: 24px;
+      margin-bottom: 25px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .info-box {
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.25);
+    }
+
+    .info-box span {
+      display: block;
+      font-size: 14px;
+      opacity: 0.85;
+      margin-bottom: 6px;
+    }
+
+    .section-title {
+      margin-top: 35px;
+      margin-bottom: 15px;
+      font-size: 22px;
+    }
+
+    .forecast-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+    }
+
+    .forecast-card {
+      padding: 20px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.22);
+      backdrop-filter: blur(10px);
+      text-align: center;
+      box-shadow: 0 12px 25px rgba(0,0,0,0.15);
+    }
+
+    .forecast-card .date {
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .forecast-card .icon {
+      font-size: 42px;
+      margin: 10px 0;
+    }
+
+    .chart-box {
+      padding: 25px;
+      border-radius: 24px;
+      background: rgba(255,255,255,0.92);
+      margin-top: 20px;
+    }
+
+    .notice {
+      margin-top: 15px;
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    canvas { width: 100% !important; }
+
+    @media (max-width: 600px) {
+      .temp { font-size: 48px; }
+      h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body class="clear">
+  <div class="container">
+    <div class="header">
+      <h1>기상청 날씨 대시보드</h1>
+      <div class="buttons">
+        <button onclick="changeCity('seoul')">서울</button>
+        <button onclick="changeCity('busan')">부산</button>
+        <button onclick="changeCity('jeju')">제주</button>
+        <button onclick="toggleUnit()">℃ / ℉ 전환</button>
+      </div>
+    </div>
+
+    <div class="main-card">
+      <h2 id="cityName">서울</h2>
+      <div id="weatherIcon" class="weather-icon">☀️</div>
+      <div id="temperature" class="temp">--℃</div>
+      <div id="weatherStatus" class="status">날씨 정보를 불러오는 중...</div>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <span>강수형태</span>
+          <strong id="rainType">--</strong>
+        </div>
+        <div class="info-box">
+          <span>풍속</span>
+          <strong id="windSpeed">--</strong>
+        </div>
+        <div class="info-box">
+          <span>습도</span>
+          <strong id="humidity">--</strong>
+        </div>
+        <div class="info-box">
+          <span>하늘상태</span>
+          <strong id="skyStatus">--</strong>
+        </div>
+      </div>
+
+      <p class="notice">
+        ※ 기상청 단기예보 API는 발표 시각 기준으로 조회됩니다.
+      </p>
+    </div>
+
+    <h2 class="section-title">오늘 포함 예보 카드</h2>
+    <div id="forecastGrid" class="forecast-grid"></div>
+
+    <h2 class="section-title">시간대별 온도 변화</h2>
+    <div class="chart-box">
+      <canvas id="tempChart"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const SERVICE_KEY = "d950aaf2a5f1a507738abb9a2e42fffffae61cbc13f59f4c958e8c5d85a24583";
+
+    const cities = {
+      seoul: { name: "서울", nx: 60, ny: 127 },
+      busan: { name: "부산", nx: 98, ny: 76 },
+      jeju: { name: "제주", nx: 52, ny: 38 }
+    };
+
+    let currentCity = "seoul";
+    let isFahrenheit = false;
+    let chart = null;
+    let latestForecastData = [];
+
+    const skyMap = {
+      "1": "맑음",
+      "3": "구름많음",
+      "4": "흐림"
+    };
+
+    const ptyMap = {
+      "0": "없음",
+      "1": "비",
+      "2": "비/눈",
+      "3": "눈",
+      "4": "소나기"
+    };
+
+    function getBaseDateTime() {
+      const now = new Date();
+      const baseTimes = ["0200", "0500", "0800", "1100", "1400", "1700", "2000", "2300"];
+
+      let hour = now.getHours();
+      let minute = now.getMinutes();
+
+      if (minute < 10) hour -= 1;
+
+      let selected = null;
+
+      for (let i = baseTimes.length - 1; i >= 0; i--) {
+        const baseHour = Number(baseTimes[i].slice(0, 2));
+        if (hour >= baseHour) {
+          selected = baseTimes[i];
+          break;
+        }
+      }
+
+      if (!selected) {
+        now.setDate(now.getDate() - 1);
+        selected = "2300";
+      }
+
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+
+      return {
+        baseDate: `${yyyy}${mm}${dd}`,
+        baseTime: selected
+      };
+    }
+
+    async function fetchWeather() {
+      const city = cities[currentCity];
+      const { baseDate, baseTime } = getBaseDateTime();
+
+      const url =
+        "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst" +
+        `?serviceKey=${SERVICE_KEY}` +
+        `&numOfRows=1000` +
+        `&pageNo=1` +
+        `&dataType=JSON` +
+        `&base_date=${baseDate}` +
+        `&base_time=${baseTime}` +
+        `&nx=${city.nx}` +
+        `&ny=${city.ny}`;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        const items = data.response.body.items.item;
+        latestForecastData = normalizeForecast(items);
+
+        renderCurrentWeather();
+        renderForecastCards();
+        renderChart();
+      } catch (error) {
+        console.error(error);
+        document.getElementById("weatherStatus").textContent =
+          "날씨 정보를 불러오지 못했습니다. 인증키 또는 API 승인 상태를 확인하세요.";
+      }
+    }
+
+    function normalizeForecast(items) {
+      const grouped = {};
+
+      items.forEach(item => {
+        const key = `${item.fcstDate}_${item.fcstTime}`;
+
+        if (!grouped[key]) {
+          grouped[key] = {
+            date: item.fcstDate,
+            time: item.fcstTime
+          };
+        }
+
+        grouped[key][item.category] = item.fcstValue;
+      });
+
+      return Object.values(grouped).sort((a, b) => {
+        return (a.date + a.time).localeCompare(b.date + b.time);
+      });
+    }
+
+    function renderCurrentWeather() {
+      const nowData = latestForecastData.find(item =>
+        item.TMP && item.SKY && item.PTY && item.REH && item.WSD
+      );
+
+      if (!nowData) return;
+
+      const temp = Number(nowData.TMP);
+      const sky = skyMap[nowData.SKY] || "정보 없음";
+      const pty = ptyMap[nowData.PTY] || "정보 없음";
+
+      document.getElementById("cityName").textContent = cities[currentCity].name;
+      document.getElementById("temperature").textContent = formatTemp(temp);
+      document.getElementById("rainType").textContent = pty;
+      document.getElementById("windSpeed").textContent = `${nowData.WSD} m/s`;
+      document.getElementById("humidity").textContent = `${nowData.REH}%`;
+      document.getElementById("skyStatus").textContent = sky;
+
+      const statusText = pty !== "없음" ? pty : sky;
+      document.getElementById("weatherStatus").textContent = statusText;
+
+      applyWeatherTheme(nowData.SKY, nowData.PTY);
+    }
+
+    function applyWeatherTheme(sky, pty) {
+      const body = document.body;
+      const icon = document.getElementById("weatherIcon");
+
+      body.className = "";
+
+      if (pty === "1" || pty === "4") {
+        body.classList.add("rain");
+        icon.textContent = "🌧️";
+      } else if (pty === "2" || pty === "3") {
+        body.classList.add("snow");
+        icon.textContent = "❄️";
+      } else if (sky === "1") {
+        body.classList.add("clear");
+        icon.textContent = "☀️";
+      } else {
+        body.classList.add("cloud");
+        icon.textContent = "☁️";
+      }
+    }
+
+    function renderForecastCards() {
+      const grid = document.getElementById("forecastGrid");
+      grid.innerHTML = "";
+
+      const daily = {};
+
+      latestForecastData.forEach(item => {
+        if (!item.TMP) return;
+
+        if (!daily[item.date]) {
+          daily[item.date] = {
+            temps: [],
+            sky: item.SKY,
+            pty: item.PTY
+          };
+        }
+
+        daily[item.date].temps.push(Number(item.TMP));
+
+        if (item.SKY) daily[item.date].sky = item.SKY;
+        if (item.PTY && item.PTY !== "0") daily[item.date].pty = item.PTY;
+      });
+
+      Object.keys(daily).slice(0, 5).forEach(date => {
+        const day = daily[date];
+        const min = Math.min(...day.temps);
+        const max = Math.max(...day.temps);
+        const status = day.pty && day.pty !== "0"
+          ? ptyMap[day.pty]
+          : skyMap[day.sky];
+
+        const icon = getIcon(day.sky, day.pty);
+
+        grid.innerHTML += `
+          <div class="forecast-card">
+            <div class="date">${formatDate(date)}</div>
+            <div class="icon">${icon}</div>
+            <div>${status}</div>
+            <div>최저 ${formatTemp(min)} / 최고 ${formatTemp(max)}</div>
+          </div>
+        `;
+      });
+    }
+
+    function renderChart() {
+      const labels = [];
+      const temps = [];
+
+      const targetTimes = ["0900", "1500", "1800", "2100"];
+      const timeNames = {
+        "0900": "오전",
+        "1500": "오후",
+        "1800": "저녁",
+        "2100": "밤"
+      };
+
+      latestForecastData.forEach(item => {
+        if (targetTimes.includes(item.time) && item.TMP) {
+          labels.push(`${formatDateShort(item.date)} ${timeNames[item.time]}`);
+          temps.push(convertTemp(Number(item.TMP)));
+        }
+      });
+
+      if (chart) chart.destroy();
+
+      const ctx = document.getElementById("tempChart");
+
+      chart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: isFahrenheit ? "온도(℉)" : "온도(℃)",
+            data: temps,
+            borderWidth: 3,
+            tension: 0.35
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              labels: { color: "#222" }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: "#222" }
+            },
+            y: {
+              ticks: { color: "#222" }
+            }
+          }
+        }
+      });
+    }
+
+    function getIcon(sky, pty) {
+      if (pty === "1" || pty === "4") return "🌧️";
+      if (pty === "2" || pty === "3") return "❄️";
+      if (sky === "1") return "☀️";
+      return "☁️";
+    }
+
+    function formatTemp(celsius) {
+      const value = convertTemp(celsius);
+      return `${value}°${isFahrenheit ? "F" : "C"}`;
+    }
+
+    function convertTemp(celsius) {
+      return isFahrenheit
+        ? Math.round((celsius * 9 / 5 + 32) * 10) / 10
+        : Math.round(celsius * 10) / 10;
+    }
+
+    function formatDate(date) {
+      return `${date.slice(4, 6)}월 ${date.slice(6, 8)}일`;
+    }
+
+    function formatDateShort(date) {
+      return `${date.slice(4, 6)}/${date.slice(6, 8)}`;
+    }
+
+    function toggleUnit() {
+      isFahrenheit = !isFahrenheit;
+      renderCurrentWeather();
+      renderForecastCards();
+      renderChart();
+    }
+
+    function changeCity(cityKey) {
+      currentCity = cityKey;
+      fetchWeather();
+    }
+
+    fetchWeather();
+  </script>
+</body>
+</html>

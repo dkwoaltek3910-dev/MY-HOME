@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canvas 우주 비행기 슈팅게임</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #18204a 0%, #070915 45%, #000 100%);
+      font-family: 'Arial', 'Malgun Gothic', sans-serif;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .game-wrap {
+      position: relative;
+      width: min(96vw, 900px);
+      height: min(92vh, 760px);
+      border: 3px solid rgba(0, 255, 255, 0.8);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow:
+        0 0 25px rgba(0, 255, 255, 0.7),
+        0 0 60px rgba(120, 0, 255, 0.45),
+        inset 0 0 35px rgba(0, 140, 255, 0.25);
+      background: #000;
+    }
+
+    .hud {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 74px;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+      background: linear-gradient(180deg, rgba(0,0,0,0.82), rgba(0,0,0,0));
+      pointer-events: none;
+    }
+
+    .panel {
+      padding: 10px 18px;
+      border: 1px solid rgba(0, 255, 255, 0.7);
+      border-radius: 999px;
+      background: rgba(3, 10, 30, 0.74);
+      box-shadow: 0 0 16px rgba(0, 255, 255, 0.35);
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-shadow: 0 0 10px rgba(0, 255, 255, 0.9);
+    }
+
+    #scoreText {
+      color: #00f7ff;
+      font-size: 22px;
+    }
+
+    #stageText {
+      color: #ffea00;
+      font-size: 20px;
+    }
+
+    #lifeText {
+      color: #ff4b8b;
+      font-size: 25px;
+      text-shadow: 0 0 12px rgba(255, 0, 90, 0.9);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #000;
+    }
+
+    .guide {
+      position: absolute;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      width: calc(100% - 40px);
+      z-index: 10;
+      text-align: center;
+      color: rgba(255,255,255,0.88);
+      font-size: 15px;
+      letter-spacing: 0.5px;
+      text-shadow: 0 0 10px #000;
+      pointer-events: none;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 18px;
+      text-align: center;
+      padding: 28px;
+      background:
+        radial-gradient(circle, rgba(0, 255, 255, 0.16), rgba(0,0,0,0.78) 55%, rgba(0,0,0,0.94));
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .title {
+      font-size: clamp(42px, 7vw, 78px);
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow:
+        0 0 10px #00eaff,
+        0 0 30px #006eff,
+        0 0 60px #a200ff;
+      animation: pulse 1.4s infinite alternate;
+    }
+
+    .subtitle {
+      font-size: 22px;
+      line-height: 1.7;
+      color: #d9faff;
+    }
+
+    .keybox {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(180px, 1fr));
+      gap: 12px;
+      max-width: 560px;
+      width: 100%;
+    }
+
+    .keybox div {
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(0, 255, 255, 0.1);
+      border: 1px solid rgba(0, 255, 255, 0.45);
+      box-shadow: inset 0 0 14px rgba(0, 255, 255, 0.1);
+      font-weight: 700;
+    }
+
+    .start-msg {
+      margin-top: 12px;
+      padding: 16px 28px;
+      border-radius: 999px;
+      color: #000;
+      background: linear-gradient(90deg, #00ff9d, #00eaff, #ffe600);
+      box-shadow: 0 0 24px rgba(0,255,255,0.8);
+      font-size: 24px;
+      font-weight: 900;
+      animation: float 1.2s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); filter: brightness(1); }
+      to { transform: scale(1.04); filter: brightness(1.3); }
+    }
+
+    @keyframes float {
+      from { transform: translateY(0); }
+      to { transform: translateY(-8px); }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-wrap">
+    <div class="hud">
+      <div class="panel" id="scoreText">SCORE 0</div>
+      <div class="panel" id="stageText">STAGE 1</div>
+      <div class="panel" id="lifeText">♥♥♥</div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="guide">
+      ← → 이동 ｜ S 일반 발사 ｜ D 필살기 ｜ Space 게임 시작 / 재시작
+    </div>
+
+    <div class="overlay" id="overlay">
+      <div class="title">SPACE SHOOTER</div>
+      <div class="subtitle">
+        내 비행기 <strong>_♠_</strong> 로 내려오는 적 <strong>↓</strong> 을 파괴하세요.<br />
+        1000점마다 다음 스테이지로 진입합니다.
+      </div>
+      <div class="keybox">
+        <div>← → : 좌우 이동</div>
+        <div>S : 총알 발사</div>
+        <div>D : 필살기</div>
+        <div>Space : 시작</div>
+      </div>
+      <div class="start-msg">SPACE BAR START</div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const scoreText = document.getElementById('scoreText');
+    const stageText = document.getElementById('stageText');
+    const lifeText = document.getElementById('lifeText');
+    const overlay = document.getElementById('overlay');
+
+    let W = 0;
+    let H = 0;
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      W = canvas.width;
+      H = canvas.height;
+      player.y = H - 86;
+      player.x = Math.min(Math.max(player.x, 45), W - 45);
+    }
+
+    const keys = {};
+    let gameRunning = false;
+    let gameOver = false;
+    let score = 0;
+    let stage = 1;
+    let lives = 3;
+    let lastEnemySpawn = 0;
+    let lastShotTime = 0;
+    let lastSpecialTime = -9999;
+    let stageMessageTime = 0;
+
+    const player = {
+      x: 450,
+      y: 650,
+      w: 70,
+      h: 42,
+      speed: 7.2,
+      invincibleUntil: 0
+    };
+
+    const bullets = [];
+    const enemies = [];
+    const particles = [];
+    const stars = [];
+    const specialWaves = [];
+
+    function initStars() {
+      stars.length = 0;
+      for (let i = 0; i < 140; i++) {
+        stars.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          size: Math.random() * 2.2 + 0.4,
+          speed: Math.random() * 2.6 + 0.8,
+          alpha: Math.random() * 0.8 + 0.2
+        });
+      }
+    }
+
+    function resetGame() {
+      gameRunning = true;
+      gameOver = false;
+      overlay.classList.add('hidden');
+      score = 0;
+      stage = 1;
+      lives = 3;
+      player.x = W / 2;
+      player.y = H - 86;
+      player.invincibleUntil = 0;
+      bullets.length = 0;
+      enemies.length = 0;
+      particles.length = 0;
+      specialWaves.length = 0;
+      lastEnemySpawn = performance.now();
+      lastShotTime = 0;
+      lastSpecialTime = -9999;
+      stageMessageTime = performance.now();
+      updateHud();
+    }
+
+    function updateHud() {
+      scoreText.textContent = `SCORE ${score}`;
+      stageText.textContent = `STAGE ${stage}`;
+      lifeText.textContent = '♥'.repeat(lives) + '♡'.repeat(3 - lives);
+    }
+
+    function spawnEnemy(now) {
+      // 조건 13: 약 1초마다 적 생성
+      if (now - lastEnemySpawn < 1000) return;
+      lastEnemySpawn = now;
+
+      const count = Math.min(2 + Math.floor(stage / 2), 5);
+      for (let i = 0; i < count; i++) {
+        enemies.push({
+          x: 40 + Math.random() * (W - 80),
+          y: -30 - Math.random() * 80,
+          w: 42,
+          h: 42,
+          speed: 0.75 + stage * 0.13 + Math.random() * 0.45,
+          hp: 1,
+          sway: Math.random() * Math.PI * 2,
+          color: Math.random() > 0.5 ? '#ff3df2' : '#ffea00'
+        });
+      }
+    }
+
+    function shoot(now) {
+      // 조건 14: 총알은 약 0.3초마다 발사 가능
+      if (now - lastShotTime < 300) return;
+      lastShotTime = now;
+      bullets.push({
+        x: player.x,
+        y: player.y - 28,
+        r: 5,
+        speed: 13,
+        power: 1
+      });
+    }
+
+    function specialAttack(now) {
+      if (now - lastSpecialTime < 5000) return;
+      lastSpecialTime = now;
+
+      specialWaves.push({
+        x: player.x,
+        y: player.y - 25,
+        radius: 10,
+        maxRadius: 560,
+        alpha: 1
+      });
+
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        createExplosion(enemies[i].x, enemies[i].y, enemies[i].color, true);
+        enemies.splice(i, 1);
+        score += 50;
+      }
+      checkStageUp(now);
+      updateHud();
+    }
+
+    function createExplosion(x, y, color = '#ffea00', big = false) {
+      const amount = big ? 36 : 22;
+      for (let i = 0; i < amount; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * (big ? 7 : 5) + 1.5;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: Math.random() * (big ? 6 : 4) + 2,
+          life: big ? 52 : 38,
+          maxLife: big ? 52 : 38,
+          color
+        });
+      }
+    }
+
+    function damagePlayer(now) {
+      if (now < player.invincibleUntil) return;
+      lives--;
+      player.invincibleUntil = now + 1500;
+      createExplosion(player.x, player.y, '#00eaff', true);
+      updateHud();
+
+      if (lives <= 0) {
+        gameRunning = false;
+        gameOver = true;
+        overlay.classList.remove('hidden');
+        overlay.querySelector('.title').textContent = 'GAME OVER';
+        overlay.querySelector('.subtitle').innerHTML = `최종 점수 <strong>${score}</strong>점<br />Space Bar를 누르면 다시 시작합니다.`;
+        overlay.querySelector('.start-msg').textContent = 'SPACE BAR RESTART';
+      }
+    }
+
+    function checkStageUp(now) {
+      const nextStage = Math.floor(score / 1000) + 1;
+      if (nextStage > stage) {
+        stage = nextStage;
+        stageMessageTime = now;
+        updateHud();
+      }
+    }
+
+    function rectHit(a, b) {
+      return Math.abs(a.x - b.x) < (a.w + b.w) / 2 && Math.abs(a.y - b.y) < (a.h + b.h) / 2;
+    }
+
+    function circleRectHit(circle, rect) {
+      const dx = Math.abs(circle.x - rect.x);
+      const dy = Math.abs(circle.y - rect.y);
+      return dx < rect.w / 2 + circle.r && dy < rect.h / 2 + circle.r;
+    }
+
+    function update(now) {
+      updateStars();
+      updateParticles();
+      updateSpecialWaves();
+
+      if (!gameRunning) return;
+
+      if (keys.ArrowLeft) player.x -= player.speed;
+      if (keys.ArrowRight) player.x += player.speed;
+      player.x = Math.max(42, Math.min(W - 42, player.x));
+
+      if (keys.s || keys.S) shoot(now);
+      if (keys.d || keys.D) specialAttack(now);
+
+      spawnEnemy(now);
+
+      for (let i = bullets.length - 1; i >= 0; i--) {
+        bullets[i].y -= bullets[i].speed;
+        if (bullets[i].y < -20) bullets.splice(i, 1);
+      }
+
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        e.y += e.speed;
+        e.sway += 0.025;
+        e.x += Math.sin(e.sway) * 0.35;
+
+        if (e.y > H + 50) {
+          enemies.splice(i, 1);
+          damagePlayer(now);
+          continue;
+        }
+
+        if (rectHit({ x: player.x, y: player.y, w: player.w, h: player.h }, e)) {
+          createExplosion(e.x, e.y, e.color);
+          enemies.splice(i, 1);
+          damagePlayer(now);
+        }
+      }
+
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        const e = enemies[i];
+        for (let j = bullets.length - 1; j >= 0; j--) {
+          if (circleRectHit(bullets[j], e)) {
+            createExplosion(e.x, e.y, e.color);
+            enemies.splice(i, 1);
+            bullets.splice(j, 1);
+            score += 50;
+            checkStageUp(now);
+            updateHud();
+            break;
+          }
+        }
+      }
+    }
+
+    function updateStars() {
+      for (const s of stars) {
+        s.y += s.speed;
+        if (s.y > H) {
+          s.y = -5;
+          s.x = Math.random() * W;
+        }
+      }
+    }
+
+    function updateParticles() {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.97;
+        p.vy *= 0.97;
+        p.life--;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+    }
+
+    function updateSpecialWaves() {
+      for (let i = specialWaves.length - 1; i >= 0; i--) {
+        const w = specialWaves[i];
+        w.radius += 26;
+        w.alpha -= 0.04;
+        if (w.radius > w.maxRadius || w.alpha <= 0) specialWaves.splice(i, 1);
+      }
+    }
+
+    function drawBackground() {
+      const gradient = ctx.createRadialGradient(W / 2, H * 0.2, 40, W / 2, H / 2, H);
+      gradient.addColorStop(0, '#16235f');
+      gradient.addColorStop(0.45, '#05091d');
+      gradient.addColorStop(1, '#000000');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      for (const s of stars) {
+        ctx.globalAlpha = s.alpha;
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowBlur = 8;
+        ctx.shadowColor = '#8fffff';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalAlpha = s.alpha * 0.35;
+        ctx.fillRect(s.x, s.y - s.speed * 5, s.size * 0.7, s.speed * 7);
+      }
+      ctx.restore();
+    }
+
+    function drawPlayer(now) {
+      ctx.save();
+      const blinking = now < player.invincibleUntil && Math.floor(now / 120) % 2 === 0;
+      if (blinking) ctx.globalAlpha = 0.45;
+
+      ctx.translate(player.x, player.y);
+      ctx.shadowBlur = 24;
+      ctx.shadowColor = '#00ffff';
+      ctx.fillStyle = '#00ffff';
+      ctx.font = '900 46px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('_♠_', 0, 0);
+
+      ctx.shadowBlur = 12;
+      ctx.strokeStyle = 'rgba(0,255,255,0.65)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 4, 42, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawEnemies() {
+      for (const e of enemies) {
+        ctx.save();
+        ctx.translate(e.x, e.y);
+        ctx.shadowBlur = 20;
+        ctx.shadowColor = e.color;
+        ctx.fillStyle = e.color;
+        ctx.font = '900 42px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('↓', 0, 0);
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, 24, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawBullets() {
+      for (const b of bullets) {
+        ctx.save();
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = '#00ff6a';
+        const g = ctx.createLinearGradient(b.x, b.y + 18, b.x, b.y - 18);
+        g.addColorStop(0, 'rgba(0,255,106,0)');
+        g.addColorStop(0.4, '#00ff6a');
+        g.addColorStop(1, '#ffffff');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.roundRect(b.x - 4, b.y - 18, 8, 28, 8);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawParticles() {
+      for (const p of particles) {
+        const alpha = p.life / p.maxLife;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = p.color;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * alpha, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function drawSpecialWaves() {
+      for (const w of specialWaves) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(w.alpha, 0);
+        ctx.strokeStyle = '#00f7ff';
+        ctx.shadowBlur = 28;
+        ctx.shadowColor = '#00f7ff';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.arc(w.x, w.y, w.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawStageMessage(now) {
+      if (!gameRunning) return;
+      if (now - stageMessageTime > 1300) return;
+      ctx.save();
+      ctx.globalAlpha = 1 - (now - stageMessageTime) / 1300;
+      ctx.fillStyle = '#ffe600';
+      ctx.shadowBlur = 28;
+      ctx.shadowColor = '#ff00ff';
+      ctx.font = '900 64px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`STAGE ${stage}`, W / 2, H / 2);
+      ctx.restore();
+    }
+
+    function drawSpecialCooldown(now) {
+      if (!gameRunning) return;
+      const remain = Math.max(0, 5000 - (now - lastSpecialTime));
+      const text = remain === 0 ? '필살기 READY [D]' : `필살기 충전 ${(remain / 1000).toFixed(1)}s`;
+
+      ctx.save();
+      ctx.font = '700 16px Arial';
+      ctx.textAlign = 'right';
+      ctx.fillStyle = remain === 0 ? '#00ff9d' : 'rgba(255,255,255,0.7)';
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = '#00ff9d';
+      ctx.fillText(text, W - 24, 104);
+      ctx.restore();
+    }
+
+    function draw(now) {
+      drawBackground();
+      drawSpecialWaves();
+      drawBullets();
+      drawEnemies();
+      drawPlayer(now);
+      drawParticles();
+      drawStageMessage(now);
+      drawSpecialCooldown(now);
+    }
+
+    function loop(now) {
+      update(now);
+      draw(now);
+      requestAnimationFrame(loop);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowLeft', 'ArrowRight', ' ', 'Spacebar'].includes(e.key)) e.preventDefault();
+      keys[e.key] = true;
+
+      if (e.code === 'Space') {
+        if (!gameRunning) {
+          overlay.querySelector('.title').textContent = 'SPACE SHOOTER';
+          overlay.querySelector('.subtitle').innerHTML = `내 비행기 <strong>_♠_</strong> 로 내려오는 적 <strong>↓</strong> 을 파괴하세요.<br />1000점마다 다음 스테이지로 진입합니다.`;
+          overlay.querySelector('.start-msg').textContent = 'SPACE BAR START';
+          resetGame();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      keys[e.key] = false;
+    });
+
+    if (!CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+        this.beginPath();
+        this.moveTo(x + r, y);
+        this.arcTo(x + w, y, x + w, y + h, r);
+        this.arcTo(x + w, y + h, x, y + h, r);
+        this.arcTo(x, y + h, x, y, r);
+        this.arcTo(x, y, x + w, y, r);
+        this.closePath();
+      };
+    }
+
+    resizeCanvas();
+    initStars();
+    updateHud();
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      initStars();
+    });
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
